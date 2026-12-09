@@ -548,7 +548,7 @@ DeviceInfo.getFingerprint().then((fingerprint) => {
 
 Gets the device font scale.
 The font scale is the ratio of the current system font to the "normal" font size, so if normal text is 10pt and the system font is currently 15pt, the font scale would be 1.5
-This can be used to determine if accessability settings has been changed for the device; you may want to re-layout certain views if the font scale is significantly larger ( > 2.0 )
+This can be used to determine if accessibility settings has been changed for the device; you may want to re-layout certain views if the font scale is significantly larger ( > 2.0 )
 
 #### Examples
 
@@ -914,7 +914,7 @@ DeviceInfo.getSerialNumber().then((serialNumber) => {
 
 ### capability smbios
 
-If you want to use this method in windows, you have to add smbios capability in your aplication. Please following this [documentation](https://docs.microsoft.com/en-us/windows/win32/sysinfo/access-smbios-information-from-a-universal-windows-app) for add the capability in your manifest file.
+If you want to use this method in windows, you have to add smbios capability in your application. Please following this [documentation](https://docs.microsoft.com/en-us/windows/win32/sysinfo/access-smbios-information-from-a-universal-windows-app) for add the capability in your manifest file.
 
 ---
 
@@ -1091,7 +1091,7 @@ DeviceInfo.getUniqueId().then((uniqueId) => {
 
 #### Notes
 
-> - iOS: This is [`IDFV`](https://developer.apple.com/documentation/uikit/uidevice/1620059-identifierforvendor) or a random string if IDFV is unavaliable. Once UID is generated it is stored in iOS Keychain and NSUserDefaults. So it would stay the same even if you delete the app or reset IDFV. You can _carefully_ consider it a persistent unique ID. It can be changed only in case someone manually override values in Keychain/NSUserDefaults or if Apple would change Keychain and NSUserDefaults implementations.
+> - iOS: This is [`IDFV`](https://developer.apple.com/documentation/uikit/uidevice/1620059-identifierforvendor) or a random string if IDFV is unavailable. Once UID is generated it is stored in iOS Keychain and NSUserDefaults. So it would stay the same even if you delete the app or reset IDFV. You can _carefully_ consider it a persistent unique ID. It can be changed only in case someone manually override values in Keychain/NSUserDefaults or if Apple would change Keychain and NSUserDefaults implementations.
 >   Beware: The IDFV is calculated using your bundle identifier and thus will be different in app extensions.
 > - android: Prior to Oreo, this id ([ANDROID_ID](https://developer.android.com/reference/android/provider/Settings.Secure.html#ANDROID_ID)) will always be the same once you set up your phone.
 > - android: [Google Play policy](https://support.google.com/googleplay/android-developer/answer/10144311), see "persistent device identifiers". [Huawei - AppGallery Review Guidelines](https://developer.huawei.com/consumer/en/doc/30202) see "permanent device identifier" and "obtaining user consent".
@@ -1529,7 +1529,7 @@ DeviceInfo.isBluetoothHeadphonesConnected().then((enabled) => {
 
 ### getAvailableLocationProviders()
 
-Returns an object of **platform-specfic** location providers/servcies, with `boolean` value whether or not they are currently available.
+Returns an object of **platform-specfic** location providers/services, with `boolean` value whether or not they are currently available.
 
 > NOTE: This function requires access to the Location permission on Android
 
@@ -1601,7 +1601,7 @@ deviceInfoEmitter.addListener('RNDeviceInfo_batteryLevelDidChange', (level) => {
 
 ### useBatteryLevelIsLow or RNDeviceInfo_batteryLevelIsLow
 
-Fired when the battery level is considered low (multiple times untill charged)
+Fired when the battery level is considered low (multiple times until charged)
 
 | Platform | Percentage |
 | -------- | ---------- |
