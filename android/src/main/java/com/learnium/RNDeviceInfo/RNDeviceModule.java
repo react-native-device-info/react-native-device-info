@@ -63,6 +63,8 @@ import java.net.NetworkInterface;
 import java.math.BigInteger;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -983,11 +985,26 @@ public class RNDeviceModule extends ReactContextBaseJavaModule {
   @ReactMethod
   public void getSecurityPatch(Promise p) { p.resolve(getSecurityPatchSync()); }
 
+  // getDefaultUserAgent blocks until WebView has started (50-180 ms on a cold start), so the result is
+  // cached and the async variant reads it on its own thread instead of the shared native modules queue.
+  private static volatile String cachedUserAgent;
+  private static final ExecutorService userAgentExecutor = Executors.newSingleThreadExecutor(r -> {
+    Thread t = new Thread(r, "RNDeviceInfo-getUserAgent");
+    t.setDaemon(true);
+    return t;
+  });
+
   @ReactMethod(isBlockingSynchronousMethod = true)
   public String getUserAgentSync() {
+    String cached = cachedUserAgent;
+    if (cached != null) {
+      return cached;
+    }
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-        return WebSettings.getDefaultUserAgent(getReactApplicationContext());
+        cached = WebSettings.getDefaultUserAgent(getReactApplicationContext());
+        cachedUserAgent = cached;
+        return cached;
       } else {
         return System.getProperty("http.agent");
       }
@@ -996,7 +1013,15 @@ public class RNDeviceModule extends ReactContextBaseJavaModule {
     }
   }
   @ReactMethod
-  public void getUserAgent(Promise p) { p.resolve(getUserAgentSync()); }
+  public void getUserAgent(Promise p) {
+    userAgentExecutor.execute(() -> {
+      try {
+        p.resolve(getUserAgentSync());
+      } catch (Throwable t) {
+        p.reject("E_USER_AGENT", t);
+      }
+    });
+  }
 
   @ReactMethod(isBlockingSynchronousMethod = true)
   public WritableArray getSupportedAbisSync() {
