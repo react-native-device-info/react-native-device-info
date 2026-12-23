@@ -1529,7 +1529,7 @@ DeviceInfo.isBluetoothHeadphonesConnected().then((enabled) => {
 
 ### getAvailableLocationProviders()
 
-Returns an object of **platform-specfic** location providers/servcies, with `boolean` value whether or not they are currently available.
+Returns an object of **platform-specific** location providers/services, with `boolean` value whether or not they are currently available.
 
 > NOTE: This function requires access to the Location permission on Android
 
