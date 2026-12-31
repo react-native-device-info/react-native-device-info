@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-hooks';
 import { useOnMount, useOnEvent, deviceInfoEmitter } from '../src/internal/asyncHookWrappers';
 
 describe('async-hook-wrappers', () => {
@@ -25,6 +25,24 @@ describe('async-hook-wrappers', () => {
 
       expect(asyncGetter).toHaveBeenCalled();
       expect(result.current).toEqual({ loading: false, result: true });
+    });
+
+    it('should ignore the result of a previous getter that resolves late', async () => {
+      let resolveFirst: (value: boolean) => void = () => {};
+      let resolveSecond: (value: boolean) => void = () => {};
+      const firstGetter = () => new Promise<boolean>((resolve) => (resolveFirst = resolve));
+      const secondGetter = () => new Promise<boolean>((resolve) => (resolveSecond = resolve));
+
+      const { result, rerender } = renderHook(({ getter }) => useOnMount(getter, false), {
+        initialProps: { getter: firstGetter },
+      });
+      rerender({ getter: secondGetter });
+
+      await act(async () => resolveSecond(false));
+      expect(result.current).toEqual({ loading: false, result: false });
+
+      await act(async () => resolveFirst(true));
+      expect(result.current).toEqual({ loading: false, result: false });
     });
   });
 

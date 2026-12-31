@@ -14,13 +14,22 @@ export function useOnMount<T>(asyncGetter: () => Promise<T>, initialResult: T): 
   });
 
   useEffect(() => {
+    let isCurrent = true;
+
     // async function cuz react complains if useEffect's effect param is an async function
     const getAsync = async () => {
       const result = await asyncGetter();
-      setResponse({ loading: false, result });
+      // ignore results that arrive after an unmount or after the getter has changed
+      if (isCurrent) {
+        setResponse({ loading: false, result });
+      }
     };
 
     getAsync();
+
+    return () => {
+      isCurrent = false;
+    };
   }, [asyncGetter]);
 
   return response;
